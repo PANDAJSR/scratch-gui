@@ -67,6 +67,7 @@ class SB3Downloader extends React.Component {
         bindAll(this, [
             'downloadProject',
             'saveAsNew',
+            'saveAsFolder',
             'saveToLastFile',
             'saveToLastFileOrNew'
         ]);
@@ -118,6 +119,23 @@ class SB3Downloader extends React.Component {
             this.handleSaveError(e);
         }
     }
+    async saveAsFolder () {
+        if (!this.props.canSaveProject) {
+            return;
+        }
+        try {
+            const handle = await this.props.showSaveFolderPicker({
+                suggestedName: this.props.projectFilename
+            });
+            await this.saveToHandle(handle);
+            this.props.onSetFileHandle(handle);
+            if (handle.name) {
+                this.props.onSetProjectTitle(handle.name.substring(0, 100));
+            }
+        } catch (e) {
+            this.handleSaveError(e);
+        }
+    }
     async saveToLastFile () {
         try {
             await this.saveToHandle(this.props.fileHandle);
@@ -133,6 +151,13 @@ class SB3Downloader extends React.Component {
     }
     async saveToHandle (handle) {
         if (!this.props.canSaveProject) {
+            return;
+        }
+
+        if (handle.kind === 'directory') {
+            this.startedSaving();
+            await handle.writeFiles(this.props.saveProjectSb3DontZip());
+            this.finishedSaving();
             return;
         }
 
@@ -255,6 +280,7 @@ class SB3Downloader extends React.Component {
                 available: true,
                 name: this.props.fileHandle ? this.props.fileHandle.name : null,
                 saveAsNew: this.saveAsNew,
+                saveAsFolder: this.props.showSaveFolderPicker ? this.saveAsFolder : null,
                 saveToLastFile: this.saveToLastFile,
                 saveToLastFileOrNew: this.saveToLastFileOrNew,
                 smartSave: this.saveToLastFileOrNew
@@ -283,6 +309,7 @@ SB3Downloader.propTypes = {
     onSaveFinished: PropTypes.func,
     projectFilename: PropTypes.string,
     saveProjectSb3: PropTypes.func,
+    saveProjectSb3DontZip: PropTypes.func,
     saveProjectSb3Stream: PropTypes.func,
     canSaveProject: PropTypes.bool,
     onSetFileHandle: PropTypes.func,
@@ -291,7 +318,8 @@ SB3Downloader.propTypes = {
     onShowSaveSuccessAlert: PropTypes.func,
     onShowSaveErrorAlert: PropTypes.func,
     onProjectUnchanged: PropTypes.func,
-    showSaveFilePicker: PropTypes.func
+    showSaveFilePicker: PropTypes.func,
+    showSaveFolderPicker: PropTypes.func
 };
 SB3Downloader.defaultProps = {
     className: '',
@@ -303,6 +331,7 @@ SB3Downloader.defaultProps = {
 const mapStateToProps = state => ({
     fileHandle: state.scratchGui.tw.fileHandle,
     saveProjectSb3: state.scratchGui.vm.saveProjectSb3.bind(state.scratchGui.vm),
+    saveProjectSb3DontZip: state.scratchGui.vm.saveProjectSb3DontZip.bind(state.scratchGui.vm),
     saveProjectSb3Stream: state.scratchGui.vm.saveProjectSb3Stream.bind(state.scratchGui.vm),
     canSaveProject: getIsShowingProject(state.scratchGui.projectState.loadingState),
     projectFilename: getProjectFilename(state.scratchGui.projectTitle, projectTitleInitialState)

@@ -221,6 +221,7 @@ class MenuBar extends React.Component {
             'handleClickPackager',
             'handleClickDesktopSettings',
             'handleClickRestorePoints',
+            'handleStartSelectingFolderUpload',
             'handleClickSeeCommunity',
             'handleClickShare',
             'handleSetMode',
@@ -278,6 +279,10 @@ class MenuBar extends React.Component {
     handleClickRestorePoints () {
         this.props.onClickRestorePoints();
         this.props.onRequestCloseFile();
+    }
+    handleStartSelectingFolderUpload () {
+        this.props.onRequestCloseFile();
+        this.props.onStartSelectingFolderUpload();
     }
     handleClickSeeCommunity (waitForUpdate) {
         if (this.props.shouldSaveBeforeTransition()) {
@@ -635,8 +640,20 @@ class MenuBar extends React.Component {
                                         >
                                             {this.props.intl.formatMessage(sharedMessages.loadFromComputerTitle)}
                                         </MenuItem>
+                                        {this.props.onStartSelectingFolderUpload && this.props.showOpenFolderPicker && (
+                                            <MenuItem
+                                                onClick={this.handleStartSelectingFolderUpload}
+                                            >
+                                                <FormattedMessage
+                                                    defaultMessage="Open folder..."
+                                                    description="Menu bar item to open an unpacked Scratch project folder"
+                                                    id="tw.openFolder"
+                                                />
+                                            </MenuItem>
+                                        )}
                                         <SB3Downloader
                                             showSaveFilePicker={this.props.showSaveFilePicker}
+                                            showSaveFolderPicker={this.props.showSaveFolderPicker}
                                         >
                                             {(_className, downloadProject, extended) => (
                                                 <React.Fragment>
@@ -665,6 +682,18 @@ class MenuBar extends React.Component {
                                                                     id="tw.saveAs"
                                                                 />
                                                             </MenuItem>
+                                                            {extended.saveAsFolder && (
+                                                                <MenuItem
+                                                                    onClick={this.getSaveToComputerHandler(extended.saveAsFolder)}
+                                                                >
+                                                                    <FormattedMessage
+                                                                        defaultMessage="Save as folder..."
+                                                                        // eslint-disable-next-line max-len
+                                                                        description="Menu bar item to save the project as an unpacked folder"
+                                                                        id="tw.saveAsFolder"
+                                                                    />
+                                                                </MenuItem>
+                                                            )}
                                                         </React.Fragment>
                                                     )}
                                                     {notScratchDesktop() && (
@@ -1141,6 +1170,7 @@ MenuBar.propTypes = {
     onSeeCommunity: PropTypes.func,
     onSetTimeTravelMode: PropTypes.func,
     onShare: PropTypes.func,
+    onStartSelectingFolderUpload: PropTypes.func,
     onStartSelectingFileUpload: PropTypes.func,
     onToggleLoginOpen: PropTypes.func,
     projectId: PropTypes.string,
@@ -1149,7 +1179,9 @@ MenuBar.propTypes = {
     sessionExists: PropTypes.bool,
     settingsMenuOpen: PropTypes.bool,
     shouldSaveBeforeTransition: PropTypes.func,
+    showOpenFolderPicker: PropTypes.func,
     showSaveFilePicker: PropTypes.func,
+    showSaveFolderPicker: PropTypes.func,
     showComingSoon: PropTypes.bool,
     username: PropTypes.string,
     userOwnsProject: PropTypes.bool,

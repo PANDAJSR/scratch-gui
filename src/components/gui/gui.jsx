@@ -138,6 +138,7 @@ const GUIComponent = props => {
         onSeeCommunity,
         onShare,
         onShowPrivacyPolicy,
+        onStartSelectingFolderUpload,
         onStartSelectingFileUpload,
         onTelemetryModalCancel,
         onTelemetryModalOptIn,
@@ -145,7 +146,9 @@ const GUIComponent = props => {
         securityManager,
         showComingSoon,
         showOpenFilePicker,
+        showOpenFolderPicker,
         showSaveFilePicker,
+        showSaveFolderPicker,
         soundsTabVisible,
         stageSizeMode,
         targetIsStage,
@@ -308,7 +311,9 @@ const GUIComponent = props => {
                     renderLogin={renderLogin}
                     showComingSoon={showComingSoon}
                     showOpenFilePicker={showOpenFilePicker}
+                    showOpenFolderPicker={showOpenFolderPicker}
                     showSaveFilePicker={showSaveFilePicker}
+                    showSaveFolderPicker={showSaveFolderPicker}
                     onClickAbout={onClickAbout}
                     onClickAccountNav={onClickAccountNav}
                     onClickAddonSettings={onClickAddonSettings}
@@ -322,6 +327,7 @@ const GUIComponent = props => {
                     onProjectTelemetryEvent={onProjectTelemetryEvent}
                     onSeeCommunity={onSeeCommunity}
                     onShare={onShare}
+                    onStartSelectingFolderUpload={onStartSelectingFolderUpload}
                     onStartSelectingFileUpload={onStartSelectingFileUpload}
                     onToggleLoginOpen={onToggleLoginOpen}
                 />
@@ -517,6 +523,7 @@ GUIComponent.propTypes = {
     onSeeCommunity: PropTypes.func,
     onShare: PropTypes.func,
     onShowPrivacyPolicy: PropTypes.func,
+    onStartSelectingFolderUpload: PropTypes.func,
     onStartSelectingFileUpload: PropTypes.func,
     onTabSelect: PropTypes.func,
     onTelemetryModalCancel: PropTypes.func,
@@ -527,7 +534,9 @@ GUIComponent.propTypes = {
     securityManager: PropTypes.shape({}),
     showComingSoon: PropTypes.bool,
     showOpenFilePicker: PropTypes.func,
+    showOpenFolderPicker: PropTypes.func,
     showSaveFilePicker: PropTypes.func,
+    showSaveFolderPicker: PropTypes.func,
     soundsTabVisible: PropTypes.bool,
     stageSizeMode: PropTypes.oneOf(Object.keys(STAGE_SIZE_MODES)),
     targetIsStage: PropTypes.bool,
