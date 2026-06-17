@@ -211,6 +211,9 @@ MenuItemLink.propTypes = {
 class MenuBar extends React.Component {
     constructor (props) {
         super(props);
+        this.state = {
+            gitMenuOpen: false
+        };
         bindAll(this, [
             'handleClickSeeInside',
             'handleClickNew',
@@ -222,6 +225,13 @@ class MenuBar extends React.Component {
             'handleClickDesktopSettings',
             'handleClickRestorePoints',
             'handleStartSelectingFolderUpload',
+            'handleClickGitMenu',
+            'handleRequestCloseGitMenu',
+            'handleClickGitInit',
+            'handleClickGitStatus',
+            'handleClickGitCommit',
+            'handleClickGitPush',
+            'handleClickGitPull',
             'handleClickSeeCommunity',
             'handleClickShare',
             'handleSetMode',
@@ -283,6 +293,36 @@ class MenuBar extends React.Component {
     handleStartSelectingFolderUpload () {
         this.props.onRequestCloseFile();
         this.props.onStartSelectingFolderUpload();
+    }
+    handleClickGitMenu () {
+        this.setState({
+            gitMenuOpen: true
+        });
+    }
+    handleRequestCloseGitMenu () {
+        this.setState({
+            gitMenuOpen: false
+        });
+    }
+    handleClickGitInit () {
+        this.handleRequestCloseGitMenu();
+        this.props.gitMenu.onClickInit();
+    }
+    handleClickGitStatus () {
+        this.handleRequestCloseGitMenu();
+        this.props.gitMenu.onClickStatus();
+    }
+    handleClickGitCommit () {
+        this.handleRequestCloseGitMenu();
+        this.props.gitMenu.onClickCommit();
+    }
+    handleClickGitPush () {
+        this.handleRequestCloseGitMenu();
+        this.props.gitMenu.onClickPush();
+    }
+    handleClickGitPull () {
+        this.handleRequestCloseGitMenu();
+        this.props.gitMenu.onClickPull();
     }
     handleClickSeeCommunity (waitForUpdate) {
         if (this.props.shouldSaveBeforeTransition()) {
@@ -746,6 +786,49 @@ class MenuBar extends React.Component {
                                 </MenuBarMenu>
                             </MenuLabel>
                         )}
+                        {this.props.gitMenu && this.props.gitMenu.isProjectFolder && (
+                            <MenuLabel
+                                open={this.state.gitMenuOpen}
+                                onOpen={this.handleClickGitMenu}
+                                onClose={this.handleRequestCloseGitMenu}
+                            >
+                                <span className={styles.collapsibleLabel}>
+                                    Git
+                                </span>
+                                <img
+                                    src={dropdownCaret}
+                                    draggable={false}
+                                    width={8}
+                                    height={5}
+                                />
+                                <MenuBarMenu
+                                    className={classNames(styles.menuBarMenu)}
+                                    open={this.state.gitMenuOpen}
+                                    place={this.props.isRtl ? 'left' : 'right'}
+                                >
+                                    {!this.props.gitMenu.isGitRepository ? (
+                                        <MenuItem onClick={this.handleClickGitInit}>
+                                            init
+                                        </MenuItem>
+                                    ) : (
+                                        <React.Fragment>
+                                            <MenuItem onClick={this.handleClickGitStatus}>
+                                                status
+                                            </MenuItem>
+                                            <MenuItem onClick={this.handleClickGitCommit}>
+                                                commit
+                                            </MenuItem>
+                                            <MenuItem onClick={this.handleClickGitPush}>
+                                                push
+                                            </MenuItem>
+                                            <MenuItem onClick={this.handleClickGitPull}>
+                                                pull
+                                            </MenuItem>
+                                        </React.Fragment>
+                                    )}
+                                </MenuBarMenu>
+                            </MenuLabel>
+                        )}
                         <MenuLabel
                             open={this.props.editMenuOpen}
                             onOpen={this.props.onClickEdit}
@@ -1115,6 +1198,15 @@ MenuBar.propTypes = {
     enableCommunity: PropTypes.bool,
     fileMenuOpen: PropTypes.bool,
     handleSaveProject: PropTypes.func,
+    gitMenu: PropTypes.shape({
+        isProjectFolder: PropTypes.bool,
+        isGitRepository: PropTypes.bool,
+        onClickInit: PropTypes.func,
+        onClickStatus: PropTypes.func,
+        onClickCommit: PropTypes.func,
+        onClickPush: PropTypes.func,
+        onClickPull: PropTypes.func
+    }),
     intl: intlShape,
     isPlayerOnly: PropTypes.bool,
     isRtl: PropTypes.bool,
