@@ -115,6 +115,7 @@ const GUIComponent = props => {
         isTotallyNormal,
         loading,
         logo,
+        mcpServer,
         renderLogin,
         onClickAbout,
         onClickAccountNav,
@@ -310,6 +311,7 @@ const GUIComponent = props => {
                     isShared={isShared}
                     isTotallyNormal={isTotallyNormal}
                     logo={logo}
+                    mcpServer={mcpServer}
                     renderLogin={renderLogin}
                     showComingSoon={showComingSoon}
                     showOpenFilePicker={showOpenFilePicker}
@@ -506,6 +508,11 @@ GUIComponent.propTypes = {
     isTotallyNormal: PropTypes.bool,
     loading: PropTypes.bool,
     logo: PropTypes.string,
+    mcpServer: PropTypes.shape({
+        getStatus: PropTypes.func.isRequired,
+        start: PropTypes.func.isRequired,
+        stop: PropTypes.func.isRequired
+    }),
     onActivateCostumesTab: PropTypes.func,
     onActivateSoundsTab: PropTypes.func,
     onActivateTab: PropTypes.func,

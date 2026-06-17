@@ -27,6 +27,7 @@ import DeletionRestorer from '../../containers/deletion-restorer.jsx';
 import TurboMode from '../../containers/turbo-mode.jsx';
 import MenuBarHOC from '../../containers/menu-bar-hoc.jsx';
 import SettingsMenu from './settings-menu.jsx';
+import MCPServerModal from '../mcp-server-modal/mcp-server-modal.jsx';
 
 import FramerateChanger from '../../containers/tw-framerate-changer.jsx';
 import ChangeUsername from '../../containers/tw-change-username.jsx';
@@ -212,7 +213,8 @@ class MenuBar extends React.Component {
     constructor (props) {
         super(props);
         this.state = {
-            gitMenuOpen: false
+            gitMenuOpen: false,
+            mcpServerModalOpen: false
         };
         bindAll(this, [
             'handleClickSeeInside',
@@ -232,6 +234,8 @@ class MenuBar extends React.Component {
             'handleClickGitCommit',
             'handleClickGitPush',
             'handleClickGitPull',
+            'handleClickMCPServer',
+            'handleRequestCloseMCPServer',
             'handleClickSeeCommunity',
             'handleClickShare',
             'handleSetMode',
@@ -323,6 +327,16 @@ class MenuBar extends React.Component {
     handleClickGitPull () {
         this.handleRequestCloseGitMenu();
         this.props.gitMenu.onClickPull();
+    }
+    handleClickMCPServer () {
+        this.setState({
+            mcpServerModalOpen: true
+        });
+    }
+    handleRequestCloseMCPServer () {
+        this.setState({
+            mcpServerModalOpen: false
+        });
     }
     handleClickSeeCommunity (waitForUpdate) {
         if (this.props.shouldSaveBeforeTransition()) {
@@ -829,6 +843,16 @@ class MenuBar extends React.Component {
                                 </MenuBarMenu>
                             </MenuLabel>
                         )}
+                        {this.props.mcpServer && (
+                            <div
+                                className={classNames(styles.menuBarItem, styles.hoverable)}
+                                onClick={this.handleClickMCPServer}
+                            >
+                                <span className={styles.collapsibleLabel}>
+                                    {'MCP服务器'}
+                                </span>
+                            </div>
+                        )}
                         <MenuLabel
                             open={this.props.editMenuOpen}
                             onOpen={this.props.onClickEdit}
@@ -1153,6 +1177,13 @@ class MenuBar extends React.Component {
                 </div>
 
                 {aboutButton}
+                {this.props.mcpServer && (
+                    <MCPServerModal
+                        mcpServer={this.props.mcpServer}
+                        open={this.state.mcpServerModalOpen}
+                        onClose={this.handleRequestCloseMCPServer}
+                    />
+                )}
             </Box>
         );
 
@@ -1215,6 +1246,11 @@ MenuBar.propTypes = {
     isTotallyNormal: PropTypes.bool,
     isUpdating: PropTypes.bool,
     locale: PropTypes.string.isRequired,
+    mcpServer: PropTypes.shape({
+        getStatus: PropTypes.func.isRequired,
+        start: PropTypes.func.isRequired,
+        stop: PropTypes.func.isRequired
+    }),
     loginMenuOpen: PropTypes.bool,
     mode1920: PropTypes.bool,
     mode1990: PropTypes.bool,
